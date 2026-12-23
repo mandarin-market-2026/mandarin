@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>МАНДАРИН</title>
-<meta name="claude:search" content="МАНДАРИН — маркетплейс объявлений на русском: поиск и фильтры, размещение товаров, избранное, чат и отзывы. Оранжево-графитовый дизайн, данные хранятся на сервере. Похож на доску объявлений.">
+<meta name="claude:search" content="МАНДАРИН — маркетплейс объявлений на русском: поиск и фильтры, размещение товаров, избранное, чат и отзывы. Оранжево-графитовый дизайн, данные хранятся в браузере. Похож на доску объявлений.">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{--o:#ff7a00;--bg:#fff;--s:#f5f5f6;--t:#25272c;--m:#6d717a;--l:#e6e7ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -62,38 +62,53 @@ fieldset{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}legend{font-we
 <main class="w" id="app"></main>
 <nav class="bn" id="bn"></nav>
 <div id="modal"><div id="mb"></div></div><div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
-const CATS=[['Электроника','📱'],['Автомобили','🚗'],['Недвижимость','🏠'],['Одежда','🧥'],['Обувь','👟'],['Мебель','🛋️'],['Детские товары','🧸'],['Дом и сад','🪴'],['Спорт','🚲'],['Животные','🐈'],['Работа','💼'],['Услуги','🛠️']];
+const CATS=[['Техника','📱'],['Автомобили','🚗'],['Недвижимость','🏠'],['Одежда','🧥'],['Обувь','👟'],['Мебель','🛋️'],['Детские товары','🧸'],['Дом и сад','🪴'],['Спорт','🚲'],['Животные','🐈'],['Работа','💼'],['Услуги','🛠️'],['Красота и здоровье','💄'],['Хобби и отдых','🎸'],['Книги','📚'],['Игры и приставки','🎮'],['Инструменты','🧰'],['Запчасти','⚙️'],['Продукты','🍎'],['Отдам даром','🎁'],['Стройматериалы','🧱'],['Мототехника','🏍️'],['Обучение и репетиторы','🎓']];
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=n=>+n?Number(n).toLocaleString('ru-RU')+' ₽':'Бесплатно';
 const day=d=>new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
 const pic=(e,h)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="hsl(${h},65%,86%)"/><ellipse cx="200" cy="238" rx="110" ry="15" fill="#0002"/><text x="200" y="200" font-size="140" text-anchor="middle">${e}</text></svg>`);
-const URL_='https://swzuyotgzndlmjqbhdfj.supabase.co';
-const sb=window.supabase.createClient(URL_,'sb_publishable_UGP9kTXQ2GhebPf5YAsOZA_I70YuDz6');
-const short=x=>x?String(x).replace(/-/g,''):'x';
-const safe=u=>typeof u==='string'&&u.startsWith(URL_+'/storage/')&&!/["'<>\s]/.test(u)?u:'';
-let D={users:[],ads:[],reviews:[],msgs:[],fav:[],blocks:[],hist:[]},meId='',authId='';
-try{D.hist=JSON.parse(localStorage.getItem('mh'))||[]}catch(e){}
+function seed(){
+const users=[['s1','Алина','Москва'],['s2','Дмитрий','Санкт-Петербург'],['s3','Марат','Казань'],['s4','Ольга','Екатеринбург']].map(([id,name,city])=>({id,name,city}));
+const raw=`0|📱|Смартфон 128 ГБ, графит|32000|Год в чехле, без царапин. Аккумулятор держит день, коробка и чек есть.
+0|💻|Ноутбук 14″ для работы и учёбы|45500|16 ГБ памяти, SSD 512 ГБ. Чистил и менял термопасту осенью.
+0|🎧|Беспроводные наушники|5900|Шумоподавление работает отлично, амбушюры новые.
+1|🚗|Хэтчбек 2018 года, 1.6 МКПП|890000|Пробег 76 000 км, два комплекта резины, один хозяин.
+1|🛞|Зимние шины R16, 4 штуки|14000|Один сезон, остаток протектора около 7 мм.
+2|🏢|1-комнатная квартира, 38 м²|6900000|Светлая кухня, 7 этаж из 12, рядом школа и остановка.
+2|🏡|Дача с участком 8 соток|2400000|Дом с печью, колодец, плодовые деревья.
+3|🧥|Пуховик оранжевый, размер M|6500|Носили одну зиму, после химчистки. Очень тёплый.
+3|👗|Льняное платье, размер 44|2200|Новое, с биркой, не подошёл размер.
+4|👟|Кроссовки беговые, 42|4300|Пробежал меньше 50 км, подошва как новая.
+4|🥾|Кожаные ботинки, 39|3800|Натуральная кожа, удобная колодка.
+5|🛋️|Диван-кровать раскладной|18000|Ширина 210 см, ящик для белья. Самовывоз.
+5|🪑|Офисное кресло с сеткой|7200|Регулируется спинка и высота, газлифт исправен.
+6|🧸|Большой плюшевый медведь|1500|Ростом около метра, стирали один раз.
+6|🍼|Коляска 2 в 1|12500|Люлька и прогулочный блок, дождевик в подарок.
+7|🪴|Монстера в кашпо|1800|Высота 90 см, здоровая, переросла мою полку.
+8|🚲|Городской велосипед|16500|Рама 18″, 21 скорость, после обслуживания.
+8|🏋️|Разборные гантели, 2×20 кг|5400|Комплект дисков и два грифа.
+9|🐈|Котята в добрые руки|0|2 месяца, приучены к лотку, играют и мурчат.
+10|💼|Бариста в кофейню|65000|График 2/2, обучаем с нуля. Указана зарплата в месяц.
+11|🛠️|Мелкий ремонт по дому|1000|Повешу полки, соберу мебель, заменю смеситель.
+11|📚|Репетитор по английскому|1200|Час онлайн или очно, взрослые и школьники.`.split('\n');
+const ads=raw.map((r,i)=>{const [c,e,title,price,desc]=r.split('|'),u=users[i%4];return{id:'a'+i,cat:CATS[c][0],title,price:+price,desc,city:u.city,user:u.id,imgs:[pic(e,(i*47)%360),pic(e,(i*47+90)%360)],date:Date.now()-((i*7)%23)*864e5,views:(i*37)%211+12}});
+const reviews=users.map((u,i)=>({to:u.id,name:'Пример отзыва',stars:i%2?4:5,text:'Демо: товар соответствует описанию.',date:Date.now()-864e6}));
+return{users,ads,reviews,msgs:[],notes:[],fav:{},hist:{},reports:[]}}
+let D;const load=()=>{try{D=JSON.parse(localStorage.getItem('mandarin'))}catch(e){}D=D||D0||(D0=seed())};let D0;
+const save=()=>{try{localStorage.setItem('mandarin',JSON.stringify(D));return true}catch(e){toast('Не удалось сохранить: память браузера заполнена или недоступна');return false}};
+let meId='';try{meId=sessionStorage.getItem('mme')||localStorage.getItem('mme')||''}catch(e){}
+const setMe=id=>{meId=id;try{sessionStorage.setItem('mme',id);localStorage.setItem('mme',id)}catch(e){}};
 const me=()=>D.users.find(u=>u.id===meId),user=id=>D.users.find(u=>u.id===id)||{name:'Пользователь'},ad=id=>D.ads.find(a=>a.id===id);
-function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
-const ok=res=>{if(res.error){toast('Ошибка: '+res.error.message);throw res.error}return res.data};
-async function load(){
-const {data:{session}}=await sb.auth.getSession();authId=session?.user.id||'';meId=authId?short(authId):'';
-const q=t=>sb.from(t).select('*');
-const [p,a,rv,m,f,b]=(await Promise.all([q('profiles'),q('ads').order('created_at',{ascending:false}).limit(500),q('reviews'),authId?q('messages').order('created_at').limit(1000):{data:[]},authId?q('favorites'):{data:[]},authId?q('blocks'):{data:[]}])).map(ok);
-D.users=p.map(u=>({id:short(u.id),name:u.name,city:u.city||'',avatar:safe(u.avatar)}));
-D.ads=a.map(x=>{const imgs=x.imgs.map(safe).filter(Boolean);return{id:short(x.id),user:short(x.user_id),title:x.title,desc:x.description,price:x.price,cat:x.category,city:x.city,addr:x.addr,cond:x.cond,way:x.way,phone:x.phone,views:x.views,date:Date.parse(x.created_at),imgs:imgs.length?imgs:[pic((CATS.find(c=>c[0]===x.category)||['','📦'])[1],30)]}});
-D.reviews=rv.map(x=>({to:short(x.seller_id),name:user(short(x.author_id)).name,stars:x.stars,text:x.text}));
-D.msgs=m.map(x=>({id:x.id,ad:short(x.ad_id),from:short(x.from_id),to:short(x.to_id),text:x.text,read:x.read,date:Date.parse(x.created_at)}));
-D.fav=f.map(x=>short(x.ad_id));D.blocks=b.map(x=>short(x.blocked_id))}
 const need=()=>{if(me())return true;toast('Сначала войдите или зарегистрируйтесь');go('profile');return false};
-function modal(html,fn,label){$('#mb').innerHTML=html+`<button class="p" id="ok">${label}</button><button id="no">Отмена</button>`;$('#modal').style.display='grid';$('#no').onclick=close;$('#ok').onclick=async()=>{const b=$('#ok');b.disabled=true;try{if(await fn()!==false)close()}catch(e){close()}b.disabled=false}}
+const note=(to,text,link)=>D.notes.unshift({to,text,link,date:Date.now(),read:false});
+function modal(html,ok,label){$('#mb').innerHTML=html+`<button class="p" id="ok">${label}</button><button id="no">Отмена</button>`;$('#modal').style.display='grid';$('#no').onclick=close;$('#ok').onclick=()=>{if(ok()!==false)close()}}
 const close=()=>$('#modal').style.display='none';
-const favs=()=>D.fav;
-async function fav(id){if(!need())return;const has=D.fav.includes(id);ok(has?await sb.from('favorites').delete().eq('ad_id',id).eq('user_id',authId):await sb.from('favorites').insert({ad_id:id}));D.fav=has?D.fav.filter(x=>x!==id):[...D.fav,id];render(true)}
+const favs=()=>D.fav[meId||'guest']||[];
+function fav(id){const f=favs();D.fav[meId||'guest']=f.includes(id)?f.filter(x=>x!==id):[...f,id];save();render(true)}
 const rating=id=>{const r=D.reviews.filter(x=>x.to===id);return r.length?'★ '+(r.reduce((s,x)=>s+x.stars,0)/r.length).toFixed(1)+' ('+r.length+')':'Нет оценок'};
 const avatar=u=>u.avatar?`<img class="av" src="${u.avatar}" alt="">`:`<span class="av">${esc(u.name[0])}</span>`;
 const card=a=>`<div class="card"><a href="#item-${a.id}"><img src="${a.imgs[0]}" alt="${esc(a.title)}"><span class="t">${esc(a.title)}</span><b>${money(a.price)}</b><div class="m">${esc(a.city)}</div></a><button class="h" aria-label="В избранное" onclick="fav('${a.id}')">${favs().includes(a.id)?'🧡':'🤍'}</button></div>`;
@@ -107,10 +122,10 @@ const catTiles=()=>`<div class="cats">${CATS.map(([c,e])=>`<button class="cat ${
 const opt=(l,v,first)=>(first?`<option value="">${first}</option>`:'')+l.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
 let pc='',draft=[],editing=null,cur=0,viewed='';
 const V={
-home(){const seen=D.hist.map(i=>ad(i)?.cat),by=f=>[...D.ads].sort(f).slice(0,4);return `<h1>Покупай. Продавай. Находи своё!</h1><h2>Популярные категории</h2>${catTiles()}<h2>Рекомендуемые</h2>${grid(by((a,b)=>seen.includes(b.cat)-seen.includes(a.cat)||(a.views%53)-(b.views%53)))}<h2>Новые объявления</h2>${grid(by((a,b)=>b.date-a.date))}<h2>Популярные предложения</h2>${grid(by((a,b)=>b.views-a.views))}`},
+home(){const seen=(D.hist[meId||'guest']||[]).map(i=>ad(i)?.cat),by=f=>[...D.ads].sort(f).slice(0,4);return `<h1>Покупай. Продавай. Находи своё!</h1><h2>Популярные категории</h2>${catTiles()}<h2>Рекомендуемые</h2>${grid(by((a,b)=>seen.includes(b.cat)-seen.includes(a.cat)||(a.views%53)-(b.views%53)))}<h2>Новые объявления</h2>${grid(by((a,b)=>b.date-a.date))}<h2>Популярные предложения</h2>${grid(by((a,b)=>b.views-a.views))}`},
 catalog(){const i=(k,p,t='text')=>`<input type="${t}" placeholder="${p}" aria-label="${p}" value="${esc(F[k])}" oninput="filt('${k}',this.value)">`,l=found();return `<h1>Каталог</h1>${catTiles()}<br><div class="f">${i('q','Поиск по названию')}<select aria-label="Город" onchange="filt('city',this.value)">${opt([...new Set(D.ads.map(a=>a.city))].sort(),F.city,'Все города')}</select>${i('min','Цена от','number')}${i('max','Цена до','number')}<select aria-label="Сортировка" onchange="filt('sort',this.value)">${[['new','Сначала новые'],['old','Сначала старые'],['cheap','Сначала дешёвые'],['dear','Сначала дорогие']].map(([v,t])=>`<option value="${v}" ${F.sort===v?'selected':''}>${t}</option>`).join('')}</select><button onclick="reset()">Сбросить фильтры</button></div><div id="res"><p class="m">Найдено: ${l.length}</p>${grid(l,'Ничего не нашлось. Сбросьте фильтры.')}</div>`},
 item(id){const a=ad(id);if(!a)return '<h2>Объявление удалено</h2><a class="btn" href="#catalog">В каталог</a>';
-if(viewed!==id){viewed=id;cur=0;a.views++;sb.rpc('add_view',{ad:id}).then(()=>{});D.hist=[id,...D.hist.filter(x=>x!==id)].slice(0,12);try{localStorage.setItem('mh',JSON.stringify(D.hist))}catch(e){}}
+if(viewed!==id){viewed=id;a.views++;const k=meId||'guest';D.hist[k]=[id,...(D.hist[k]||[]).filter(x=>x!==id)].slice(0,12);cur=0;save()}
 const u=user(a.user),mine=a.user===meId;return `<div class="two"><div><img id="big" src="${a.imgs[cur]||a.imgs[0]}" alt="" style="width:100%;max-height:460px;object-fit:contain;border-radius:22px;background:var(--s)"><div class="row" style="margin-top:8px">${a.imgs.map((s,i)=>`<img class="th" src="${s}" alt="Фото ${i+1}" onclick="cur=${i};$('#big').src=this.src">`).join('')}</div>${a.cond?`<p>Состояние: ${esc(a.cond)}</p>`:''}${a.addr?`<p>Место: ${esc(a.city)}, ${esc(a.addr)}</p>`:''}<h2>Описание</h2><p style="white-space:pre-wrap">${esc(a.desc)}</p></div><div><h1>${money(a.price)}</h1><h2>${esc(a.title)}</h2><p class="m">${esc(a.cat)}, ${esc(a.city)}. Просмотров: ${a.views}</p><div class="row">${mine?`<a class="btn p" href="#edit-${id}">Редактировать</a><button onclick="del('${id}')">Удалить</button>`:`<button class="p" onclick="writeTo('${id}')">Написать продавцу</button>${a.phone&&a.way!=='Только сообщения'?`<button data-p="${esc(a.phone)}" onclick="this.textContent=this.dataset.p">Показать телефон</button>`:''}`}<button onclick="fav('${id}')">${favs().includes(id)?'🧡 В избранном':'🤍 В избранное'}</button></div><br><div class="box row">${avatar(u)}<div><b>${esc(u.name)}</b><div class="m">${rating(a.user)}</div></div></div><div class="box"><b>Отзывы о продавце</b>${D.reviews.filter(r=>r.to===a.user).map(r=>`<p>${'★'.repeat(r.stars)} <b>${esc(r.name)}</b><br>${esc(r.text)}</p>`).join('')||'<p class="m">Отзывов пока нет.</p>'}${mine?'':`<button onclick="review('${a.user}')">Оставить отзыв</button>`}</div>${mine?'':`<button onclick="report('${id}')">⚑ Пожаловаться</button>`}</div></div><h2>Похожие товары</h2>${grid(D.ads.filter(x=>x.cat===a.cat&&x.id!==id).slice(0,4),'Похожих объявлений пока нет.')}`},
 add(id){if(!me())return V.profile();const a=id?ad(id):null;if(id&&(!a||a.user!==meId))return '<h2>Это объявление нельзя редактировать</h2>';if(!a&&!pc)return `<div class="form list"><h1>Новое объявление</h1><h2>Выберите категорию</h2><div>${CATS.map(([c,e])=>`<button onclick="pc='${c}';render()">${e} ${c}</button>`).join('')}</div></div>`;const k=id||'new';if(editing!==k){editing=k;draft=a?[...a.imgs]:[]}
 return `<form class="form" onsubmit="event.preventDefault();publish(this,'${id||''}')"><h1>${a?'Редактирование':'Новое объявление'}</h1>
@@ -124,7 +139,36 @@ return `<form class="form" onsubmit="event.preventDefault();publish(this,'${id||
 <button class="p">${a?'Сохранить изменения':'Опубликовать'}</button></form>`},
 edit(id){return V.add(id)},
 fav(){return `<h1>Избранное</h1>${grid(D.ads.filter(a=>favs().includes(a.id)),'Нажмите 🤍 на объявлении, и оно появится здесь.')}`},
-profile(){const u=me(),hist=D.hist.map(ad).filter(Boolean);
-if(!u)return `<div class="two"><form class="box form" onsubmit="event.preventDefault();login(this)"><h2>Вход</h2><input name="email" type="email" required placeholder="Почта"><input name="pass" type="password" required placeholder="Пароль"><button class="p">Войти</button></form><form class="box form" onsubmit="event.preventDefault();register(this)"><h2>Регистрация</h2><input name="name" required maxlength="30" placeholder="Имя пользователя"><input name="email" type="email" required placeholder="Почта"><input name="pass" type="password" required minlength="6" placeholder="Пароль, от 6 символов"><button class="p">Создать аккаунт</button></form></div>`;
-return `<div class="box row" style="margin-top:18px">${avatar(u)}<input style="max-width:220px" maxlength="30" aria-label="Имя" value="${esc(u.name)}" onchange="rename(this.value)"><label class="btn">Сменить аватар<input type="file" accept="image/*" hidden onchange="setAvatar(this)"></label><span class="m">${rating(u.id)}</span><button onclick="logout()">Выйти</button><button onclick="removeMe()">Удалить аккаунт</button></div><h2>Мои объявления</h2>${grid(D.ads.filter(a=>a.user===u.id),'У вас пока нет объявлений. <a class="btn p" href="#add">Добавить</a>')}<h2>История просмотров</h2>${grid(hist,'Здесь появятся просмотренные товары.')}`},
-notes(){if(!me())return V.profile();const h=D.msgs.filter(x=>x.to===meId&&!x.read).reverse().map(x=>`<a class="box" style="display:block" href="#chat-${x.ad}-${x.from}">🟠 Новое сообщение от ${esc(user(x.from).name)} <span class="m">${day(x.date)}</span></a>`).join('');return `<h1>Уведомления</h1>${h||'<div class="box">Новы
+profile(){const u=me(),hist=(D.hist[meId||'guest']||[]).map(ad).filter(Boolean);
+if(!u)return `<div class="two"><form class="box form" onsubmit="event.preventDefault();login(this)"><h2>Вход</h2><input name="email" type="email" required placeholder="Почта"><input name="pass" type="password" required placeholder="Пароль"><button class="p">Войти</button></form><form class="box form" onsubmit="event.preventDefault();register(this)"><h2>Регистрация</h2><input name="name" required maxlength="30" placeholder="Имя пользователя"><input name="email" type="email" required placeholder="Почта"><input name="pass" type="password" required minlength="4" placeholder="Пароль (не используйте настоящий)"><button class="p">Создать аккаунт</button></form></div>`;
+return `<div class="box row" style="margin-top:18px">${avatar(u)}<input style="max-width:220px" maxlength="30" aria-label="Имя" value="${esc(u.name)}" onchange="rename(this.value)"><label class="btn">Сменить аватар<input type="file" accept="image/*" hidden onchange="setAvatar(this)"></label><span class="m">${rating(u.id)}</span><button onclick="setMe('');go('home')">Выйти</button></div><h2>Мои объявления</h2>${grid(D.ads.filter(a=>a.user===u.id),'У вас пока нет объявлений. <a class="btn p" href="#add">Добавить</a>')}<h2>История просмотров</h2>${grid(hist,'Здесь появятся просмотренные товары.')}`},
+notes(){if(!me())return V.profile();const l=D.notes.filter(n=>n.to===meId),h=l.map(n=>`<a class="box" style="display:block" href="#${n.link}">${n.read?'':'🟠 '}${esc(n.text)} <span class="m">${day(n.date)}</span></a>`).join('');l.forEach(n=>n.read=true);save();return `<h1>Уведомления</h1>${h||'<div class="box">Уведомлений пока нет.</div>'}`},
+chats(){if(!me())return V.profile();const m={};D.msgs.filter(x=>x.from===meId||x.to===meId).forEach(x=>m[x.ad+'-'+(x.from===meId?x.to:x.from)]=x);return `<h1>Диалоги</h1>${Object.entries(m).sort((a,b)=>b[1].date-a[1].date).map(([k,x])=>{const o=k.split('-')[1];return `<a class="box row" href="#chat-${k}">${avatar(user(o))}<div><b>${esc(user(o).name)}</b>${unread(k)?` <b class="k">${unread(k)}</b>`:''}<div class="m">${esc(ad(x.ad)?.title||'Объявление удалено')}: ${esc(x.text.slice(0,50))}</div></div></a>`}).join('')||'<div class="box">Диалогов нет. Откройте товар и нажмите «Написать продавцу».</div>'}`},
+chat(a,o){if(!me())return V.profile();const l=D.msgs.filter(x=>x.ad===a&&((x.from===meId&&x.to===o)||(x.to===meId&&x.from===o)));l.forEach(x=>{if(x.to===meId)x.read=true});save();return `<p><a class="btn" href="#chats">Все диалоги</a></p><div class="box row">${avatar(user(o))}<div><b>${esc(user(o).name)}</b><br><a class="m" href="#item-${a}">${esc(ad(a)?.title||'Объявление удалено')}</a></div></div><div class="msgs" id="ms">${l.map(x=>`<div class="msg ${x.from===meId?'me':''}">${esc(x.text)}<small>${new Date(x.date).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})}</small></div>`).join('')||'<p class="m">Напишите первое сообщение.</p>'}</div><form class="row" style="flex-wrap:nowrap;margin-top:10px" onsubmit="event.preventDefault();send('${a}','${o}',this.t.value)"><input name="t" required maxlength="1000" autocomplete="off" placeholder="Сообщение"><button class="p">Отправить</button></form>`}};
+const unread=k=>D.msgs.filter(x=>x.to===meId&&!x.read&&(!k||x.ad+'-'+x.from===k)).length;
+function chrome(page){const c=unread(),n=D.notes.filter(x=>x.to===meId&&!x.read).length,b=v=>v?` <b class="k">${v}</b>`:'';
+$('#nav').innerHTML=`<a class="btn n d" href="#catalog">Каталог</a><a class="btn n d" href="#fav">Избранное</a><a class="btn n" href="#chats" aria-label="Чаты">💬${b(c)}</a><a class="btn n" href="#notes" aria-label="Уведомления">🔔${b(n)}</a><a class="btn n d" href="#profile">${me()?esc(me().name):'Войти'}</a><a class="btn p d" href="#add">Добавить объявление</a>`;
+$('#bn').innerHTML=[['home','🏠','Главная'],['catalog','🔎','Каталог'],['add','➕','Добавить'],['fav','🧡','Избранное'],['profile','👤','Профиль']].map(([h,e,t])=>`<a class="${page===h?'on':''}" href="#${h}"><span>${e}</span>${t}</a>`).join('')}
+function render(keep){const [p,...x]=(location.hash.slice(1)||'home').split('-'),page=V[p]?p:'home';if(page!=='item')viewed='';if(page!=='add'&&page!=='edit'){editing=null;pc=''}
+$('#app').innerHTML=V[page](...x);chrome(page);if(keep!==true)scrollTo(0,0);const m=$('#ms');if(m)m.scrollTop=m.scrollHeight}
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h};
+function register(f){const email=f.email.value.trim().toLowerCase(),name=f.name.value.trim();if(!name)return toast('Введите имя');if(D.users.some(u=>u.email===email))return toast('Эта почта уже зарегистрирована');const id='u'+uid();D.users.push({id,name,email,pass:hash(f.pass.value),city:''});setMe(id);note(id,'Добро пожаловать в МАНДАРИН!','catalog');save();render()}
+function login(f){const u=D.users.find(u=>u.email===f.email.value.trim().toLowerCase()&&u.pass===hash(f.pass.value));if(!u)return toast('Неверная почта или пароль');setMe(u.id);render()}
+function rename(v){if(v.trim()){me().name=v.trim();save();chrome('profile');toast('Имя сохранено')}}
+const shrink=(file,max=640)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image;i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.75))};i.onerror=no;i.src=u});
+async function setAvatar(el){try{me().avatar=await shrink(el.files[0],160);save();render(true)}catch(e){toast('Не удалось открыть изображение')}}
+const thumbs=()=>draft.map((s,i)=>`<img class="th" src="${s}" alt="Убрать фото" title="Нажмите, чтобы убрать" onclick="draft.splice(${i},1);$('#ph').innerHTML=thumbs()">`).join('');
+async function photos(el){for(const f of el.files){if(draft.length>=4){toast('Не больше 4 фото');break}try{draft.push(await shrink(f))}catch(e){toast('Этот файл не открылся как фото')}}el.value='';$('#ph').innerHTML=thumbs()}
+function publish(f,id){const v={title:f.title.value.trim(),desc:f.desc.value.trim(),price:+f.price.value,cat:f.cat.value,city:f.city.value.trim(),cond:f.cond.value,addr:f.addr.value.trim(),way:f.way.value,phone:f.phone.value.trim()};if(!v.title||!v.desc||!v.city)return toast('Заполните все поля');
+modal(`<h3>${id?'Сохранить изменения?':'Опубликовать объявление?'}</h3><p>${esc(v.title)}, ${money(v.price)}</p>`,()=>{const imgs=draft.length?draft:[pic(CATS.find(c=>c[0]===v.cat)[1],30)],old=ad(id),back=JSON.stringify(D),nid=id||'a'+uid();if(old)Object.assign(old,v,{imgs});else{D.ads.unshift({...v,imgs,id:nid,user:meId,date:Date.now(),views:0});note(meId,`Объявление «${v.title}» опубликовано`,'item-'+nid)}if(!save()){D=JSON.parse(back);return}editing=null;pc='';go('item-'+nid);toast(id?'Изменения сохранены':'Опубликовано')},id?'Сохранить':'Опубликовать')}
+function del(id){modal('<h3>Удалить объявление?</h3><p>Вернуть его не получится.</p>',()=>{D.ads=D.ads.filter(a=>a.id!==id);save();go('profile');toast('Удалено')},'Удалить')}
+function writeTo(id){if(need())go('chat-'+id+'-'+ad(id).user)}
+function send(a,o,t){t=t.trim();if(!t)return;const from=meId;D.msgs.push({ad:a,from,to:o,text:t,date:Date.now()});note(o,'Новое сообщение от '+me().name,'chat-'+a+'-'+from);save();render(true);$('[name=t]').focus();
+if(o[0]==='s')setTimeout(()=>{load();D.msgs.push({ad:a,from:o,to:from,text:'🤖 Демо-ответ: здравствуйте! Да, объявление актуально. Когда вам удобно посмотреть?',date:Date.now()});note(from,'Новое сообщение от '+user(o).name,'chat-'+a+'-'+o);save();if(meId===from){toast('💬 Новое сообщение от '+user(o).name);refresh()}},1500)}
+function refresh(){const p=location.hash.split('-')[0];if(['#chat','#chats','#notes'].includes(p)){const t=$('[name=t]')?.value;render(true);if(t)$('[name=t]').value=t}else chrome(p.slice(1)||'home')}
+function review(to){if(need())modal('<h3>Ваш отзыв</h3><select id="st" aria-label="Оценка"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><textarea id="rt" placeholder="Как прошла сделка?" maxlength="500"></textarea>',()=>{const text=$('#rt').value.trim();if(!text){toast('Напишите пару слов');return false}D.reviews=D.reviews.filter(r=>!(r.to===to&&r.by===meId));D.reviews.push({to,by:meId,name:me().name,stars:+$('#st').value,text,date:Date.now()});note(to,'Вам оставили отзыв','profile');save();render(true)},'Отправить отзыв')}
+function report(id){modal('<h3>Пожаловаться</h3><select id="why" aria-label="Причина"><option>Мошенничество</option><option>Запрещённый товар</option><option>Неверное описание</option><option>Спам</option></select>',()=>{D.reports.push({id,why:$('#why').value,date:Date.now()});if(save())toast('Жалоба сохранена в этом браузере')},'Отправить жалобу')}
+addEventListener('hashchange',()=>{close();render()});
+addEventListener('storage',e=>{if(e.key==='mandarin'){const n=unread();load();if(unread()>n)toast('💬 Новое сообщение');refresh()}});
+load();D.ads.forEach(x=>{if(['Электроника','Бытовая техника','Телефоны','Компьютеры'].includes(x.cat))x.cat='Техника'});render();
+</script></body></html>
